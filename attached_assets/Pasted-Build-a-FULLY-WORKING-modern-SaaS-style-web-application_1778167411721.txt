@@ -1,0 +1,185 @@
+Build a FULLY WORKING modern SaaS-style web application called “Confusion Tracker” based on the UI inspiration shown in the screenshots.
+
+IMPORTANT:
+This should NOT be just a frontend UI mockup.
+I need a REAL WORKING WEBSITE with backend, database, authentication, CRUD operations, analytics, and deployment-ready functionality.
+
+The design should be inspired by the screenshots:
+- Dark modern dashboard
+- Glassmorphism cards
+- Purple/blue gradient highlights
+- Sidebar navigation
+- Analytics widgets
+- Progress tracking cards
+- Modern student productivity SaaS design
+- Minimal but premium UI
+- Smooth animations
+- Mobile responsive
+
+TECH STACK:
+- Next.js 14 (App Router)
+- TypeScript
+- Tailwind CSS
+- Supabase
+- Recharts
+- Framer Motion
+
+DO NOT use MongoDB.
+DO NOT require local VS Code setup.
+DO NOT require manual backend server setup.
+
+The project must run directly inside Antigravity and be deployment-ready.
+
+CORE IDEA:
+This app helps students track their learning confusions, weak topics, and study progress.
+
+MAIN FEATURES:
+
+1. AUTHENTICATION
+- Email/password signup
+- Login/logout
+- Protected dashboard
+- User sessions
+- Optional Google auth
+
+2. DASHBOARD
+Create a dashboard similar to the screenshot layout with:
+- Welcome section
+- Total confusions count
+- Resolved confusions
+- Unresolved confusions
+- Study streak
+- Productivity score
+- Weak subject tracker
+- Recent activity section
+- Progress charts
+- Weekly learning analytics
+- Animated statistic cards
+
+3. CONFUSION MANAGEMENT
+Users can:
+- Add confusion/doubt
+- Edit confusion
+- Delete confusion
+- Mark as resolved
+- Add notes/solution
+- Add tags
+- Add subject/topic
+- Add difficulty level
+- Add study status
+
+Fields:
+- Title
+- Subject
+- Topic
+- Description
+- Difficulty
+- Status
+- Notes
+- Tags
+- Date
+
+4. SMART FEATURES
+- Search confusions
+- Filter by subject
+- Filter by status
+- Sort newest/oldest
+- Revision reminders
+- Weak area analysis
+- Study consistency tracker
+- Daily productivity analytics
+- Real-time updates using Supabase realtime
+
+5. ANALYTICS PAGE
+Create charts and statistics:
+- Subject-wise confusion count
+- Weekly progress graph
+- Resolution percentage
+- Productivity trend
+- Learning improvement analytics
+
+Use Recharts.
+
+6. PROFILE PAGE
+- User profile
+- Avatar
+- Progress stats
+- Achievement badges
+- Study streak info
+
+7. SETTINGS PAGE
+- Dark mode
+- Notification settings
+- Account settings
+
+8. UI/UX REQUIREMENTS
+The UI must look premium and modern like:
+- Linear
+- Notion
+- modern SaaS dashboards
+
+Use:
+- Dark theme
+- Gradient glows
+- Smooth hover animations
+- Glassmorphism
+- Rounded cards
+- Clean typography
+- Responsive layout
+- Sidebar navigation
+- Modern icons
+
+9. DATABASE
+Use Supabase.
+
+Create proper schema for:
+- users
+- confusions
+- analytics
+- reminders
+- streaks
+
+Enable:
+- Row Level Security
+- User-specific data protection
+
+10. FUNCTIONALITY
+ALL features must actually work:
+- Forms must save data
+- Dashboard must update dynamically
+- Charts must use real database data
+- Authentication must work
+- CRUD must work properly
+
+11. ERROR HANDLING
+Add:
+- Toast notifications
+- Loading states
+- Empty states
+- Error handling
+- Confirmation dialogs
+- Skeleton loaders
+
+12. SAMPLE DATA
+Automatically generate realistic demo data for testing.
+
+13. DEPLOYMENT
+After generating:
+- Run the application
+- Test all pages
+- Fix build/runtime errors automatically
+- Ensure all routes work
+- Ensure database connection works
+- Show live preview
+
+14. FINAL OUTPUT
+Provide:
+- Complete working project
+- Proper file structure
+- Environment variables needed
+- Supabase setup steps
+- Deployment-ready configuration
+
+MOST IMPORTANT:
+Do NOT generate incomplete UI-only code.
+This must be a REAL WORKING PRODUCT with backend functionality and persistent database storage.
