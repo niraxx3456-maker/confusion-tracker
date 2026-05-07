@@ -1,11 +1,11 @@
 import { Router } from "express";
-import { requireAuth } from "@clerk/express";
 import { db, confusionsTable } from "@workspace/db";
+import { requireUser } from "../middlewares/requireUser";
 import { eq, and, gte, count, sql } from "drizzle-orm";
 
 const router = Router();
 
-router.get("/analytics/dashboard", requireAuth(), async (req, res): Promise<void> => {
+router.get("/analytics/dashboard", requireUser, async (req, res): Promise<void> => {
   const userId = req.auth!.userId!;
 
   const allConfusions = await db
@@ -78,7 +78,7 @@ router.get("/analytics/dashboard", requireAuth(), async (req, res): Promise<void
   });
 });
 
-router.get("/analytics/weekly", requireAuth(), async (req, res): Promise<void> => {
+router.get("/analytics/weekly", requireUser, async (req, res): Promise<void> => {
   const userId = req.auth!.userId!;
 
   const sevenDaysAgo = new Date();
@@ -109,7 +109,7 @@ router.get("/analytics/weekly", requireAuth(), async (req, res): Promise<void> =
   res.json(days);
 });
 
-router.get("/analytics/subjects", requireAuth(), async (req, res): Promise<void> => {
+router.get("/analytics/subjects", requireUser, async (req, res): Promise<void> => {
   const userId = req.auth!.userId!;
 
   const allConfusions = await db
@@ -135,7 +135,7 @@ router.get("/analytics/subjects", requireAuth(), async (req, res): Promise<void>
   res.json(breakdown);
 });
 
-router.get("/analytics/activity", requireAuth(), async (req, res): Promise<void> => {
+router.get("/analytics/activity", requireUser, async (req, res): Promise<void> => {
   const userId = req.auth!.userId!;
 
   const recent = await db

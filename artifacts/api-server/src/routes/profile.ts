@@ -1,12 +1,12 @@
 import { Router } from "express";
-import { requireAuth } from "@clerk/express";
 import { db, userProfilesTable, confusionsTable } from "@workspace/db";
+import { requireUser } from "../middlewares/requireUser";
 import { eq } from "drizzle-orm";
 import { UpdateProfileBody } from "@workspace/api-zod";
 
 const router = Router();
 
-router.get("/profile", requireAuth(), async (req, res): Promise<void> => {
+router.get("/profile", requireUser, async (req, res): Promise<void> => {
   const userId = req.auth!.userId!;
 
   let profile = await db
@@ -96,7 +96,7 @@ router.get("/profile", requireAuth(), async (req, res): Promise<void> => {
   });
 });
 
-router.patch("/profile", requireAuth(), async (req, res): Promise<void> => {
+router.patch("/profile", requireUser, async (req, res): Promise<void> => {
   const userId = req.auth!.userId!;
   const parsed = UpdateProfileBody.safeParse(req.body);
   if (!parsed.success) {

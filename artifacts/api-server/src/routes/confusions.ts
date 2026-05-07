@@ -1,6 +1,6 @@
 import { Router } from "express";
-import { requireAuth } from "@clerk/express";
 import { db, confusionsTable } from "@workspace/db";
+import { requireUser } from "../middlewares/requireUser";
 import { eq, and, desc, asc, ilike, sql } from "drizzle-orm";
 import {
   CreateConfusionBody,
@@ -14,7 +14,7 @@ import {
 
 const router = Router();
 
-router.get("/confusions", requireAuth(), async (req, res): Promise<void> => {
+router.get("/confusions", requireUser, async (req, res): Promise<void> => {
   const userId = req.auth!.userId!;
   const query = ListConfusionsQueryParams.safeParse(req.query);
   if (!query.success) {
@@ -41,7 +41,7 @@ router.get("/confusions", requireAuth(), async (req, res): Promise<void> => {
   res.json(confusions);
 });
 
-router.post("/confusions", requireAuth(), async (req, res): Promise<void> => {
+router.post("/confusions", requireUser, async (req, res): Promise<void> => {
   const userId = req.auth!.userId!;
   const parsed = CreateConfusionBody.safeParse(req.body);
   if (!parsed.success) {
@@ -69,7 +69,7 @@ router.post("/confusions", requireAuth(), async (req, res): Promise<void> => {
   res.status(201).json(confusion);
 });
 
-router.get("/confusions/:id", requireAuth(), async (req, res): Promise<void> => {
+router.get("/confusions/:id", requireUser, async (req, res): Promise<void> => {
   const userId = req.auth!.userId!;
   const params = GetConfusionParams.safeParse({ id: Number(req.params.id) });
   if (!params.success) {
@@ -90,7 +90,7 @@ router.get("/confusions/:id", requireAuth(), async (req, res): Promise<void> => 
   res.json(confusion);
 });
 
-router.patch("/confusions/:id", requireAuth(), async (req, res): Promise<void> => {
+router.patch("/confusions/:id", requireUser, async (req, res): Promise<void> => {
   const userId = req.auth!.userId!;
   const params = UpdateConfusionParams.safeParse({ id: Number(req.params.id) });
   if (!params.success) {
@@ -129,7 +129,7 @@ router.patch("/confusions/:id", requireAuth(), async (req, res): Promise<void> =
   res.json(confusion);
 });
 
-router.delete("/confusions/:id", requireAuth(), async (req, res): Promise<void> => {
+router.delete("/confusions/:id", requireUser, async (req, res): Promise<void> => {
   const userId = req.auth!.userId!;
   const params = DeleteConfusionParams.safeParse({ id: Number(req.params.id) });
   if (!params.success) {
@@ -144,7 +144,7 @@ router.delete("/confusions/:id", requireAuth(), async (req, res): Promise<void> 
   res.status(204).send();
 });
 
-router.patch("/confusions/:id/resolve", requireAuth(), async (req, res): Promise<void> => {
+router.patch("/confusions/:id/resolve", requireUser, async (req, res): Promise<void> => {
   const userId = req.auth!.userId!;
   const params = ResolveConfusionParams.safeParse({ id: Number(req.params.id) });
   if (!params.success) {
