@@ -62,7 +62,7 @@ function StatCard({
       <div className="relative z-10">
         <div className="flex items-center justify-between mb-3">
           <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">{label}</span>
-          <div className={`p-1.5 rounded-lg bg-primary/10`}>
+          <div className="p-1.5 rounded-lg bg-primary/10">
             <Icon className="w-4 h-4 text-primary" />
           </div>
         </div>
@@ -79,12 +79,23 @@ function ActivityBadge({ type }: { type: string }) {
   return <Badge className="bg-primary/15 text-primary border-primary/20 text-xs">Added</Badge>;
 }
 
+// Safe coercion helpers — prevent crashes if API returns unexpected shapes
+function toArray<T>(val: unknown): T[] {
+  return Array.isArray(val) ? (val as T[]) : [];
+}
+
 export default function Dashboard() {
   const { user } = useUser();
-  const { data: stats, isLoading: statsLoading } = useGetDashboardStats();
-  const { data: weekly, isLoading: weeklyLoading } = useGetWeeklyProgress();
-  const { data: activity, isLoading: activityLoading } = useGetRecentActivity();
-  const { data: subjects, isLoading: subjectsLoading } = useGetSubjectBreakdown();
+  const { data: statsRaw, isLoading: statsLoading } = useGetDashboardStats();
+  const { data: weeklyRaw, isLoading: weeklyLoading } = useGetWeeklyProgress();
+  const { data: activityRaw, isLoading: activityLoading } = useGetRecentActivity();
+  const { data: subjectsRaw, isLoading: subjectsLoading } = useGetSubjectBreakdown();
+
+  // Coerce to safe types — guards against unexpected API response shapes
+  const stats = statsRaw && typeof statsRaw === "object" && !Array.isArray(statsRaw) ? statsRaw : null;
+  const weekly = toArray<{ day: string; added: number; resolved: number }>(weeklyRaw);
+  const activity = toArray<{ id: number; type: string; confusionTitle: string; subject: string; timestamp: string }>(activityRaw);
+  const subjects = toArray<{ subject: string; total: number; resolved: number; unresolved: number }>(subjectsRaw);
 
   const firstName = user?.firstName ?? user?.emailAddresses?.[0]?.emailAddress?.split("@")[0] ?? "Student";
   const hour = new Date().getHours();
@@ -101,7 +112,7 @@ export default function Dashboard() {
         >
           <div>
             <h1 className="text-2xl font-bold text-foreground">
-              {greeting}, {firstName} 
+              {greeting}, {firstName}
             </h1>
             <p className="mt-1 text-sm text-muted-foreground">
               {statsLoading ? "Loading your study stats..." : (
@@ -190,7 +201,7 @@ export default function Dashboard() {
               <Skeleton className="h-40 w-full rounded-lg" />
             ) : (
               <ResponsiveContainer width="100%" height={160}>
-                <AreaChart data={weekly ?? []}>
+                <AreaChart data={weekly}>
                   <defs>
                     <linearGradient id="gradAdded" x1="0" y1="0" x2="0" y2="1">
                       <stop offset="5%" stopColor="hsl(var(--primary))" stopOpacity={0.3} />
@@ -238,14 +249,14 @@ export default function Dashboard() {
               <div className="space-y-3">
                 {Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-10 rounded-lg" />)}
               </div>
-            ) : subjects && subjects.length > 0 ? (
+            ) : subjects.filter((s) => s.unresolved > 0).length > 0 ? (
               <div className="space-y-3">
                 {subjects
                   .filter((s) => s.unresolved > 0)
                   .sort((a, b) => b.unresolved - a.unresolved)
                   .slice(0, 5)
                   .map((s) => {
-                    const pct = Math.round((s.resolved / s.total) * 100);
+                    const pct = s.total > 0 ? Math.round((s.resolved / s.total) * 100) : 0;
                     return (
                       <div key={s.subject}>
                         <div className="flex items-center justify-between mb-1">
@@ -289,7 +300,7 @@ export default function Dashboard() {
             <div className="space-y-3">
               {Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-12 rounded-lg" />)}
             </div>
-          ) : activity && activity.length > 0 ? (
+          ) : activity.length > 0 ? (
             <div className="divide-y divide-border">
               {activity.slice(0, 6).map((a) => (
                 <div key={`${a.id}-${a.timestamp}`} className="py-3 flex items-center gap-4">

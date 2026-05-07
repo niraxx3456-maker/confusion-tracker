@@ -3,6 +3,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Toaster } from "sonner";
 import { ClerkProvider, useAuth } from "@clerk/react";
+import { ErrorBoundary } from "@/components/ErrorBoundary";
 import NotFound from "@/pages/not-found";
 import Dashboard from "@/pages/dashboard";
 import Confusions from "@/pages/confusions";
@@ -17,31 +18,42 @@ const queryClient = new QueryClient({
   },
 });
 
+// Stable named components — never define these inline inside render
 function ProtectedRoute({ component: Component }: { component: React.ComponentType }) {
   const { isSignedIn, isLoaded } = useAuth();
-  if (!isLoaded) return (
-    <div className="min-h-screen bg-background flex items-center justify-center">
-      <div className="w-8 h-8 border-2 border-primary border-t-transparent rounded-full animate-spin" />
-    </div>
-  );
+  if (!isLoaded) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <div className="w-8 h-8 border-2 border-primary border-t-transparent rounded-full animate-spin" />
+      </div>
+    );
+  }
   if (!isSignedIn) return <Redirect to="/auth" />;
   return <Component />;
 }
 
-function Router() {
+function DashboardRoute() { return <ProtectedRoute component={Dashboard} />; }
+function ConfusionsRoute() { return <ProtectedRoute component={Confusions} />; }
+function AnalyticsRoute() { return <ProtectedRoute component={Analytics} />; }
+function ProfileRoute() { return <ProtectedRoute component={Profile} />; }
+function SettingsRoute() { return <ProtectedRoute component={Settings} />; }
+
+function HomeRoute() {
   const { isSignedIn, isLoaded } = useAuth();
+  if (!isLoaded) return null;
+  return isSignedIn ? <Redirect to="/dashboard" /> : <Redirect to="/auth" />;
+}
+
+function Router() {
   return (
     <Switch>
       <Route path="/auth" component={AuthPage} />
-      <Route path="/" component={() => {
-        if (!isLoaded) return null;
-        return isSignedIn ? <Redirect to="/dashboard" /> : <Redirect to="/auth" />;
-      }} />
-      <Route path="/dashboard" component={() => <ProtectedRoute component={Dashboard} />} />
-      <Route path="/confusions" component={() => <ProtectedRoute component={Confusions} />} />
-      <Route path="/analytics" component={() => <ProtectedRoute component={Analytics} />} />
-      <Route path="/profile" component={() => <ProtectedRoute component={Profile} />} />
-      <Route path="/settings" component={() => <ProtectedRoute component={Settings} />} />
+      <Route path="/" component={HomeRoute} />
+      <Route path="/dashboard" component={DashboardRoute} />
+      <Route path="/confusions" component={ConfusionsRoute} />
+      <Route path="/analytics" component={AnalyticsRoute} />
+      <Route path="/profile" component={ProfileRoute} />
+      <Route path="/settings" component={SettingsRoute} />
       <Route component={NotFound} />
     </Switch>
   );
@@ -62,14 +74,16 @@ function AppInner() {
 
 function App() {
   return (
-    <QueryClientProvider client={queryClient}>
-      <TooltipProvider>
-        <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
-          <AppInner />
-        </WouterRouter>
-        <Toaster richColors position="top-right" />
-      </TooltipProvider>
-    </QueryClientProvider>
+    <ErrorBoundary>
+      <QueryClientProvider client={queryClient}>
+        <TooltipProvider>
+          <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
+            <AppInner />
+          </WouterRouter>
+          <Toaster richColors position="top-right" />
+        </TooltipProvider>
+      </QueryClientProvider>
+    </ErrorBoundary>
   );
 }
 
